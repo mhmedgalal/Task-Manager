@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="row align-items-center justify-content-between">
+        <div class="col-auto">
+            <h2>My Tasks</h2>
+        </div>
+        <div class="col-auto">
+            <a href="{% url 'add_task' %}" class="btn btn-brand">
+                + Create Task
+            </a>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="hero-shell p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label filter-label">Priority</label>
+            <select name="priority" class="form-select filter-select">
+                <option value="">All priorities</option>
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label filter-label">Status</label>
+            <select name="status" class="form-select filter-select">
+                <option value="">All statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-brand w-100">Apply</button>
+        </div>
+        <div class="col-md-2">
+            <a href="{% url 'tasks' %}" class="btn btn-outline-secondary w-100">Clear</a>
+        </div>
+    </div>
+</form>
+
+{% if page_obj.object_list %}
+    <div class="row">
+        {% for task in page_obj %}
+            <div class="col-lg-6 col-md-12 mb-3">
+                <div class="task-row task-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <a href="{% url 'task_details' task.id %}" class="text-decoration-none">
+                                <h5 class="mb-2 text-main">{{ task.title }}</h5>
+                            </a>
+
+                            {% if task.description %}
+                                <p class="text-soft small mb-3">
+                                    {{ task.description|truncatewords:15 }}
+                                </p>
+                            {% endif %}
+
+                            <div class="d-flex gap-2 flex-wrap mb-2">
+                                {% if task.due_date %}
+                                    <span class="metric-card">
+                                        Due: {{ task.due_date|date:"M d, Y" }}
+                                    </span>
+                                {% endif %}
+
+                                {% if task.priority %}
+                                    <span class="badge priority-badge priority-{{ task.priority|lower }}">
+                                        {{ task.priority }}
+                                    </span>
+                                {% endif %}
+
+                                {% if task.status %}
+                                    <span class="badge status-badge status-{{ task.status|lower }}">
+                                        {{ task.status }}
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="ms-3">
+                            <button
+                                class="btn btn-sm btn-light rounded-circle"
+                                id="menuBtn{{ task.id }}"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+                                ...
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuBtn{{ task.id }}">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'update_task' task.id %}">
+                                        Edit
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'task_details' task.id %}">
+                                        View
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="{% url 'delete_task' task.id %}">
+                                        Delete
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <nav class="mt-4" aria-label="Task pagination">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                            Previous
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Previous</span>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active" aria-current="page">
+                            <span class="page-link">{{ num }}</span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                                {{ num }}
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_priority %}&priority={{ selected_priority }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+                            Next
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Next</span>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="hero-shell text-center py-5">
+        <h4 class="mb-2">No tasks found</h4>
+        <p class="text-soft mb-4">
+            Try changing filters or create a new task.
+        </p>
+        <a href="{% url 'add_task' %}" class="btn btn-brand">
+            Create Your First Task
+        </a>
+    </div>
+{% endif %}
+
+<style>
+    .btn-brand {
+        border: none;
+        color: #fff;
+        background: linear-gradient(95deg, var(--brand-primary), var(--brand-secondary));
+        box-shadow: 0 10px 18px rgba(11, 94, 215, 0.24);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        font-weight: 600;
+        padding: 0.65rem 1.5rem;
+    }
+
+    .btn-brand:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 22px rgba(11, 94, 215, 0.32);
+        color: #fff;
+    }
+
+    .filter-label {
+        color: var(--text-soft);
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 0.35rem;
+    }
+
+    .filter-select {
+        border: 1px solid var(--border-soft);
+        color: var(--text-main);
+    }
+
+    .text-main {
+        color: var(--text-main);
+        font-weight: 600;
+        transition: color 0.2s ease;
+    }
+
+    .task-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .task-card:hover {
+        box-shadow: 0 8px 16px rgba(16, 30, 56, 0.12);
+        transform: translateY(-2px);
+    }
+
+    .task-card:hover .text-main {
+        color: var(--brand-primary);
+    }
+
+    .priority-badge,
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.6rem;
+        font-weight: 600;
+        border-radius: 0.4rem;
+    }
+
+    .priority-high {
+        background-color: rgba(176, 42, 55, 0.15);
+        color: #b02a37;
+    }
+
+    .priority-medium {
+        background-color: rgba(245, 158, 11, 0.15);
+        color: #a16207;
+    }
+
+    .priority-low {
+        background-color: rgba(34, 197, 94, 0.15);
+        color: #166534;
+    }
+
+    .status-completed {
+        background-color: rgba(34, 197, 94, 0.15);
+        color: #166534;
+    }
+
+    .status-pending {
+        background-color: rgba(245, 158, 11, 0.15);
+        color: #a16207;
+    }
+
+    .metric-card {
+        border: 1px solid var(--border-soft);
+        border-radius: 0.4rem;
+        padding: 0.2rem 0.5rem;
+        color: var(--text-soft);
+        font-size: 0.8rem;
+    }
+
+    .btn-light {
+        border: 1px solid var(--border-soft);
+        color: var(--text-muted);
+        transition: all 0.2s ease;
+    }
+
+    .btn-light:hover {
+        background-color: rgba(11, 94, 215, 0.05);
+        color: var(--brand-primary);
+    }
+
+    .dropdown-item {
+        color: var(--text-main);
+        transition: all 0.2s ease;
+    }
+
+    .dropdown-item:hover {
+        background-color: rgba(11, 94, 215, 0.05);
+        color: var(--brand-primary);
+    }
+
+    .dropdown-item.text-danger:hover {
+        background-color: rgba(176, 42, 55, 0.1) !important;
+        color: #b02a37 !important;
+    }
+
+    .pagination .page-link {
+        color: var(--brand-primary);
+    }
+
+    .pagination .page-item.active .page-link {
+        background-color: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #fff;
+    }
+
+    @media (max-width: 768px) {
+        .row {
+            margin-left: -0.5rem;
+            margin-right: -0.5rem;
+        }
+
+        .col-lg-6 {
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .task-row {
+            padding: 1rem;
+        }
+    }
+</style>
+{% endblock %}

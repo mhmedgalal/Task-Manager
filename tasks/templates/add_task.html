@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center mb-5">
+    <div class="col-lg-7 col-md-8">
+        <div class="hero-shell">
+            <h2 class="mb-4">Create New Task</h2>
+            
+            <form method="POST" novalidate>
+                {% csrf_token %}
+                
+                <!-- Task Title Field -->
+                <div class="mb-4">
+                    <label for="{{ form.title.id_for_label }}" class="form-label fw-600">
+                        Task Title
+                    </label>
+                    <input 
+                        type="text" 
+                        class="form-control login-input {% if form.title.errors %}is-invalid{% endif %}" 
+                        id="{{ form.title.id_for_label }}" 
+                        name="title" 
+                        placeholder="Enter task title"
+                        value="{{ form.title.value|default:'' }}"
+                        required>
+                    {% if form.title.errors %}
+                        <div class="form-error">
+                            {{ form.title.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Description Field -->
+                <div class="mb-4">
+                    <label for="{{ form.description.id_for_label }}" class="form-label fw-600">
+                        Description
+                    </label>
+                    <textarea 
+                        class="form-control login-input {% if form.description.errors %}is-invalid{% endif %}" 
+                        id="{{ form.description.id_for_label }}" 
+                        name="description" 
+                        placeholder="Add task description"
+                        rows="4">{{ form.description.value|default:'' }}</textarea>
+                    {% if form.description.errors %}
+                        <div class="form-error">
+                            {{ form.description.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Due Date Field -->
+                <div class="mb-4">
+                    <label for="{{ form.due_date.id_for_label }}" class="form-label fw-600">
+                        Due Date
+                    </label>
+                    <input 
+                        type="date" 
+                        class="form-control login-input {% if form.due_date.errors %}is-invalid{% endif %}" 
+                        id="{{ form.due_date.id_for_label }}" 
+                        name="due_date"
+                        min="{{ form.due_date.field.widget.attrs.min }}"
+                        max="{{ form.due_date.field.widget.attrs.max }}"
+                        value="{{ form.due_date.value|default:'' }}">
+                    <small class="text-soft d-block mt-1">
+                        Choose a date from today up to 30 days ahead.
+                    </small>
+                    {% if form.due_date.errors %}
+                        <div class="form-error">
+                            {{ form.due_date.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Priority Field -->
+                <div class="mb-4">
+                    <label for="{{ form.priority.id_for_label }}" class="form-label fw-600">
+                        Priority
+                    </label>
+                    <select 
+                        class="form-select login-input {% if form.priority.errors %}is-invalid{% endif %}" 
+                        id="{{ form.priority.id_for_label }}" 
+                        name="priority">
+                        <option value="">Select priority level</option>
+                        <option value="High" {% if form.priority.value == 'High' %}selected{% endif %}>High</option>
+                        <option value="Medium" {% if form.priority.value == 'Medium' %}selected{% endif %}>Medium</option>
+                        <option value="Low" {% if form.priority.value == 'Low' %}selected{% endif %}>Low</option>
+                    </select>
+                    {% if form.priority.errors %}
+                        <div class="form-error">
+                            {{ form.priority.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Status Field -->
+                <div class="mb-5">
+                    <label for="{{ form.status.id_for_label }}" class="form-label fw-600">
+                        Status
+                    </label>
+                    <select 
+                        class="form-select login-input {% if form.status.errors %}is-invalid{% endif %}" 
+                        id="{{ form.status.id_for_label }}" 
+                        name="status">
+                        <option value="">Select status</option>
+                        <option value="Pending" {% if form.status.value == 'Pending' %}selected{% endif %}>Pending</option>
+                        <option value="Completed" {% if form.status.value == 'Completed' %}selected{% endif %}>Completed</option>
+                    </select>
+                    {% if form.status.errors %}
+                        <div class="form-error">
+                            {{ form.status.errors.0 }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-3">
+                    <button type="submit" class="btn btn-brand flex-grow-1">
+                        ✓ Create Task
+                    </button>
+                    <a href="{% url 'tasks' %}" class="btn btn-outline-secondary flex-grow-1">
+                        ❌ Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .btn-brand {
+        border: none;
+        color: #fff;
+        background: linear-gradient(95deg, var(--brand-primary), var(--brand-secondary));
+        box-shadow: 0 10px 18px rgba(11, 94, 215, 0.24);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        font-weight: 600;
+        padding: 0.65rem 1.5rem;
+    }
+
+    .btn-brand:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 22px rgba(11, 94, 215, 0.32);
+        color: #fff;
+    }
+
+    .btn-outline-secondary {
+        color: var(--text-muted);
+        border: 1.5px solid var(--border-soft);
+        background: #fff;
+        font-weight: 600;
+        padding: 0.65rem 1.5rem;
+        transition: all 0.2s ease;
+    }
+
+    .btn-outline-secondary:hover {
+        color: var(--text-main);
+        border-color: var(--text-muted);
+        background: rgba(11, 94, 215, 0.05);
+    }
+
+    .form-label {
+        color: var(--text-main);
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .d-flex.gap-3 {
+            flex-direction: column;
+        }
+
+        .flex-grow-1 {
+            margin-bottom: 0;
+        }
+    }
+</style>
+{% endblock %}
